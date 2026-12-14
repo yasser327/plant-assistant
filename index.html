@@ -1,0 +1,200 @@
+<!doctype html>
+<!--
+  The operator page: a live overview of the plant on the left and the AI Connect chat on the right. The chat
+  reads the plant through the MCP server at /api/mcp and answers on the operator's own AI account. The colours
+  follow the high performance HMI idea (ISA-101): the screen stays grey while things are normal, so colour
+  only ever means something is wrong.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plant assistant</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
+    <script src="/app.js" type="module"></script>
+    <style>
+      :root {
+        --ground: #e9eaec;
+        --panel: #f6f6f7;
+        --ink: #1d1f23;
+        --muted: #5d6169;
+        --line: #c9ccd1;
+        --critical: #c8102e;
+        --high: #e36a00;
+        --medium: #d4a200;
+        --low: #3a6fd8;
+        --ok: #2e7d4f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: system-ui, sans-serif;
+      }
+
+      header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 24px 0;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 24px;
+      }
+
+      .clock {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+        gap: 20px;
+        padding: 16px 24px 32px;
+      }
+
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      section {
+        display: grid;
+        gap: 16px;
+        align-content: start;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px 16px;
+      }
+
+      .card h2 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 0 10px;
+        font-size: 17px;
+      }
+
+      .state {
+        font-size: 13px;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+      }
+
+      .state.stopped {
+        background: var(--critical);
+        border-color: var(--critical);
+        color: #fff;
+      }
+
+      .reason {
+        margin: 0 0 10px;
+        color: var(--critical);
+        font-size: 14px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 6px 4px;
+        border-top: 1px solid var(--line);
+      }
+
+      th {
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      td.value {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+
+      .abnormal {
+        color: var(--critical);
+        font-weight: 600;
+      }
+
+      .alarm {
+        display: grid;
+        grid-template-columns: 8px 1fr auto;
+        gap: 10px;
+        align-items: start;
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+
+      .alarm .mark {
+        width: 8px;
+        height: 100%;
+        min-height: 32px;
+        border-radius: 2px;
+      }
+
+      .alarm.cleared {
+        color: var(--muted);
+      }
+
+      .alarm .meta {
+        color: var(--muted);
+        font-size: 12px;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .none {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      aiconnect-chat {
+        --aic-inline-height: calc(100vh - 110px);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Plant assistant</h1>
+      <span class="clock" id="clock"></span>
+    </header>
+    <main>
+      <section>
+        <div id="lines"></div>
+        <div class="card">
+          <h2>Alarm list</h2>
+          <div id="alarms"></div>
+        </div>
+      </section>
+      <aiconnect-chat variant="inline" mcp="/api/mcp" heading="Shift assistant" approval="ask" credit
+        intro="Ask about the lines, the alarms or what happened on this shift."
+        system="You assist the operator of a small plant with two production lines. Read the plant with your tools before you answer, and name the equipment tags, the times and the readings you base the answer on. To explain a stop or an alarm, read the event log and the trend of the equipment involved. You cannot start, stop or reset equipment: when the operator asks for that, say it has to be done at the machine and what to check first. Acknowledge an alarm only when the operator asks for it. Keep answers short and answer in the operator's language."
+        suggestions='["Why did line 2 stop?", "Which alarms are active right now?", "Show me the P-201 current over the last 20 minutes"]'
+        tool-labels='{"get_plant_overview": "Reading the plant", "get_equipment_trend": "Reading the trend", "list_alarms": "Reading the alarms", "get_event_log": "Reading the event log", "acknowledge_alarm": "Acknowledging the alarm"}'></aiconnect-chat>
+    </main>
+  </body>
+</html>
